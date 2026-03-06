@@ -1,99 +1,80 @@
-/* eslint-env node */
-import babelPlugin from '@rollup/plugin-babel';
-import commonJsPlugin from '@rollup/plugin-commonjs';
-import nodeResolvePlugin from '@rollup/plugin-node-resolve';
-import terserPlugin from '@rollup/plugin-terser';
 import typeScriptPlugin from '@rollup/plugin-typescript';
+import { FixDtsDefaultCjsExportsPlugin as fixDtsDefaultCjsExportsPlugin } from 'fix-dts-default-cjs-exports/rollup';
 import { defineConfig } from 'rollup';
 import deletePlugin from 'rollup-plugin-delete';
 import declarationsPlugin from 'rollup-plugin-dts';
-import esBuildPlugin from 'rollup-plugin-esbuild';
 
-import packageMeta from './package.json' with { type: 'json' };
+import packageMetadata from './package.json' with { type: 'json' };
 
-const inputFileName = 'src/index.ts';
-const startYear = 2025;
+const packageTitle = packageMetadata.name;
+const packageVersion = packageMetadata.version;
+const packageAuthor = packageMetadata.author?.name ?? packageMetadata.author;
+const packageLicense = packageMetadata.license;
+const creationYear = 2026;
 const currentYear = new Date().getFullYear();
-const copyrightYear = currentYear === startYear ? currentYear : `${startYear}-${currentYear}`;
-const bundleBanner = `/**
- * JS_PKG_TEMPLATE v${packageMeta.version}
+const copyrightPeriod =
+  currentYear === creationYear ? currentYear : `${creationYear}-${currentYear}`;
+const banner = `/**
+ * ${packageTitle} v${packageVersion}
  *
- * @author ${packageMeta.author.name}.
- * @license ${packageMeta.license} - ${copyrightYear}
+ * @author ${packageAuthor}.
+ * @license ${packageLicense} - ${copyrightPeriod}
  */
 `;
+const externalDependencies = [
+  ...Object.keys(packageMetadata.dependencies || {}),
+  ...Object.keys(packageMetadata.peerDependencies || {}),
+];
+
+if (!packageTitle || !packageVersion || !packageAuthor || !packageLicense || !creationYear) {
+  throw new Error('Missing package metadata to build it correctly.');
+}
+
+const cjsEntryPoint = 'src/index.cjs.ts';
+const mjsEntryPoint = 'src/index.mjs.ts';
 
 export default defineConfig([
-  // UMD for legacy browsers
+  // CommonJS bundle
   {
-    input: inputFileName,
-    output: [
-      {
-        name: 'JS_PKG_TEMPLATE',
-        file: 'dist/JS_PKG_TEMPLATE.js',
-        format: 'umd',
-        sourcemap: 'inline',
-        banner: bundleBanner,
-      },
-      {
-        name: 'JS_PKG_TEMPLATE',
-        file: 'dist/JS_PKG_TEMPLATE.min.js',
-        format: 'umd',
-        sourcemap: 'inline',
-        banner: bundleBanner,
-        plugins: [terserPlugin()],
-      },
-    ],
-    plugins: [
-      deletePlugin({
-        targets: ['build/*', 'dist/*'],
-      }),
-      nodeResolvePlugin(),
-      commonJsPlugin(),
-      typeScriptPlugin(),
-      babelPlugin({
-        babelHelpers: 'bundled',
-        presets: [['@babel/preset-env', { targets: '> 0.25%, not dead' }]],
-        extensions: ['.ts', '.js'],
-      }),
-    ],
-  },
-
-  // CommonJS & ES Module
-  {
-    input: inputFileName,
-    output: [
-      {
-        file: 'build/index.cjs',
-        format: 'cjs',
-        sourcemap: 'inline',
-      },
-      {
-        file: 'build/index.mjs',
-        format: 'es',
-        sourcemap: 'inline',
-      },
-    ],
-    plugins: [
-      nodeResolvePlugin(),
-      commonJsPlugin(),
-      esBuildPlugin({
-        target: 'esnext',
-      }),
-    ],
-    external: [
-      ...Object.keys(packageMeta.dependencies || {}),
-      ...Object.keys(packageMeta.devDependencies || {}),
-      ...Object.keys(packageMeta.peerDependencies || {}),
-    ],
-  },
-
-  // Types declarations files
-  {
-    input: inputFileName,
+    input: cjsEntryPoint,
     output: {
-      file: 'build/index.d.ts',
+      file: 'dist/index.cjs',
+      format: 'cjs',
+      sourcemap: 'inline',
+      exports: 'default',
+      banner,
+    },
+    plugins: [deletePlugin({ targets: 'dist/' }), typeScriptPlugin()],
+    external: externalDependencies,
+  },
+  {
+    input: cjsEntryPoint,
+    output: {
+      file: 'dist/index.d.cts',
       format: 'es',
+      banner,
+    },
+    plugins: [declarationsPlugin(), fixDtsDefaultCjsExportsPlugin()],
+  },
+
+  // ES Module bundle
+  {
+    input: mjsEntryPoint,
+    output: {
+      file: 'dist/index.mjs',
+      format: 'es',
+      sourcemap: 'inline',
+      banner,
+    },
+    plugins: [typeScriptPlugin()],
+    external: externalDependencies,
+  },
+  {
+    input: mjsEntryPoint,
+    output: {
+      file: 'dist/index.d.ts',
+      format: 'es',
+      banner,
     },
     plugins: [declarationsPlugin()],
   },
