@@ -40,3 +40,14 @@ export interface TopologicalSortReturn {
   cycles: string[][];
   ordered: string[];
 }
+
+/**
+ * Options for `resolveWorkspaceVersions`.
+ */
+export interface ResolveWorkspaceVersionsOptions {
+  /**
+   * If `true` (default), emit console.warn when circular dependencies are
+   * detected.
+   */
+  warnOnCircular?: boolean;
+}
