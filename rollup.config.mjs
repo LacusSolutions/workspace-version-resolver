@@ -24,16 +24,33 @@ const banner = `/**
 const externalDependencies = [
   ...Object.keys(packageMetadata.dependencies || {}),
   ...Object.keys(packageMetadata.peerDependencies || {}),
+  'node:module',
+  'node:path',
+  'node:fs',
+  'node:os',
 ];
 
 if (!packageTitle || !packageVersion || !packageAuthor || !packageLicense || !creationYear) {
   throw new Error('Missing package metadata to build it correctly.');
 }
 
+const binEntryPoint = 'src/bin.ts';
 const cjsEntryPoint = 'src/index.cjs.ts';
 const mjsEntryPoint = 'src/index.mjs.ts';
 
 export default defineConfig([
+  // CLI bin
+  {
+    input: binEntryPoint,
+    output: {
+      file: 'bin/workspace-version-resolver.js',
+      format: 'cjs',
+      banner: `#!/usr/bin/env node\n\n${banner}`,
+    },
+    plugins: [deletePlugin({ targets: ['bin/', 'dist/'] }), typeScriptPlugin()],
+    external: externalDependencies,
+  },
+
   // CommonJS bundle
   {
     input: cjsEntryPoint,
@@ -44,7 +61,7 @@ export default defineConfig([
       exports: 'default',
       banner,
     },
-    plugins: [deletePlugin({ targets: 'dist/' }), typeScriptPlugin()],
+    plugins: [typeScriptPlugin()],
     external: externalDependencies,
   },
   {

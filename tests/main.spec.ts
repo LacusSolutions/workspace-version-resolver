@@ -5,6 +5,22 @@ import { join } from 'node:path';
 
 import { resolveWorkspaceVersions } from '../src/main';
 
+describe('CLI', () => {
+  it('--help prints usage and options', async () => {
+    const proc = Bun.spawn(
+      ['node', join(import.meta.dir, '..', 'bin', 'workspace-version-resolver.js'), '--help'],
+      { cwd: join(import.meta.dir, '..'), stdout: 'pipe', stderr: 'pipe' },
+    );
+    const out = await new Response(proc.stdout).text();
+    const err = await new Response(proc.stderr).text();
+    const code = await proc.exited;
+    expect(code).toBe(0);
+    expect(out + err).toContain('Options');
+    expect(out + err).toContain('[path]');
+    expect(out + err).toContain('--warn-on-circular');
+  });
+});
+
 describe('resolveWorkspaceVersions', () => {
   describe('integration', () => {
     it('resolves workspace versions and writes back', async () => {
