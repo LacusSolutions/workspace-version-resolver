@@ -28,6 +28,10 @@
     "CHANGELOG.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=14.18.0",
+    "bun": ">=1.0.0"
+  },
   "publishConfig": {
     "access": "public",
     "provenance": true
