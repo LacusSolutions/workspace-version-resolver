@@ -31,3 +31,12 @@ export interface PackageInfo {
  * deps only).
  */
 export type DependencyGraph = Map<string, Set<string>>;
+
+/**
+ * Result of topological sort: ordered package names and optional cycle info for
+ * warning.
+ */
+export interface TopologicalSortReturn {
+  cycles: string[][];
+  ordered: string[];
+}
