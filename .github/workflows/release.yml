@@ -1,4 +1,4 @@
-name: Release Packages
+name: Package Release
 
 on:
   push:

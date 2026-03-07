@@ -64,4 +64,4 @@ jobs:
           registry-url: ${{ env.NPM_REGISTRY_URL }}
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - run: bun x npm publish --dry-run --provenance
+      - run: bun x npm publish --dry-run
