@@ -14,12 +14,13 @@
     "prepublish",
     "resolver"
   ],
+  "homepage": "https://github.com/LacusSolutions/workspace-version-resolver-js#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LacusSolutions/br-utils-js.git"
+    "url": "git+https://github.com/LacusSolutions/workspace-version-resolver-js.git"
   },
   "bugs": {
-    "url": "https://github.com/LacusSolutions/br-utils-js/issues"
+    "url": "https://github.com/LacusSolutions/workspace-version-resolver-js/issues"
   },
   "files": [
     "bin/**/*",
